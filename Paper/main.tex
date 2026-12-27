@@ -1,0 +1,498 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\ifdefined\pdfinterwordspaceon\pdfinterwordspaceon\fi
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newpxtext,newpxmath,microtype}
+\usepackage{xcolor,fancyhdr,titlesec,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{183448}
+\definecolor{sea}{HTML}{006862}
+\definecolor{rust}{HTML}{A14B25}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,pdfauthor={K. Hübner},pdftitle={Critical winding and boundary effects in the three-dimensional Ising model}]{hyperref}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{sea}}{\thesubsection}{.65em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Critical winding in the three-dimensional Ising model}
+\fancyhead[R]{\small\color{sea}K. H\"ubner}
+\fancyfoot[C]{\thepage}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Q}{\Lambda}
+\newcommand{\fr}{\mathrm f}
+\newcommand{\per}{\mathrm p}
+\newcommand{\op}{\mathrm o}
+\newcommand{\cl}{\mathrm c}
+\newcommand{\odd}{\mathrm{odd}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\corr}{\operatorname{Corr}}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexcite}[1]{\href{https://hexagonmath.org/#1}{Hexagon:#1}}
+\newcommand{\ogit}[2]{\href{https://github.com/TheoryLandscape/three-dimensional-ising-model-lean/blob/556d5061f6ba8ddf87e684cc077620ae24f5ca06/IsingI/#1.lean}{\texttt{#2}}}
+\allowdisplaybreaks
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\LARGE\color{ink}\bfseries Critical winding and boundary effects\\[3pt]in the three-dimensional Ising model\par}
+\vspace{10pt}
+\noindent{\large K. H\"ubner}\hfill{\small 27 December 2026}\\[2pt]
+{\small\href{mailto:k.a.huebner@web.de}{k.a.huebner@web.de}
+\quad\href{https://orcid.org/0009-0001-6425-9527}{ORCID 0009-0001-6425-9527}}
+\vspace{10pt}
+
+\noindent\textcolor{sea}{\textbf{Abstract.}}
+How does the shape of a critical magnet affect the cost of reversing the sign of its bonds across one periodic seam?
+We study the nearest-neighbour Ising model at the bulk critical coupling on a simple cubic lattice.
+For a box of period $N$ and square cross-section of width $W$, the twisted-to-periodic partition ratio $Q$ is the probability that no open Fortuin--Kasteleyn cycle winds oddly around the period.
+For $N\ge W$ we prove $1-Q\asymp\exp(-N m(W))$, where the logarithmic transfer gap satisfies $m(W)\asymp W^{-1}$. For $W\ge N$ we obtain $-\log Q\asymp(W/N)^2$.
+On cubes both winding outcomes have uniformly positive probability. The gap also gives the decay rate of correlations between layer magnetizations.
+The estimates hold for free and periodic transverse sides.
+We also show that reversing one fixed face of a film of thickness $d$ costs $W^2 f_d+O(W/d)$ in reduced free energy, with the same $f_d\asymp d^{-2}$ for both choices of sides.
+This controls the loss in comparing winding events after conditioning on box interiors.
+The proofs use critical spin estimates without assuming that any critical exponent exists.
+
+\section{Winding and finite-size effects}\label{intro}
+Take a periodic direction of a magnet and reverse the couplings on the bonds that close it. How far does the magnet register that change? At criticality there is no prescribed finite bulk correlation length to insert into this question. The transverse width supplies a length. When the magnet is long, a twist is hard to detect because its effect must propagate along the whole period. When it is wide, many separate parts of its cross-section can detect the twist. We give bounds uniform through the change between these two regimes.
+
+Throughout, $K_c$ is the critical coupling of the infinite zero-field nearest-neighbour ferromagnet on $\Z^3$, with spin weight
+\[
+  \exp\Big(K_c\sum_{\{x,y\}\in E}\sigma_x\sigma_y\Big),
+  \qquad \sigma_x\in\{-1,1\},
+\]
+each bond counted once. All lengths are integers. The periodic direction is $x_1$. Its period is $N$, and the transverse square has $W$ sites per side with boundary condition $b=\fr$ (free) or $\per$ (periodic). We take $N,W\ge3$ unless specified. Write $Q_b(N,W)=Z_{\rm AP}/Z_{\rm P}$ for the above ratio. In the ordinary periodic Fortuin--Kasteleyn (FK) law, put $H$ equal to the event of an open cycle with odd first winding number. Then
+\begin{equation}\label{identity}
+ Q_b(N,W)=\Prob(H^c),\qquad \Delta_{\rm twist}=-\log Q_b(N,W).
+\end{equation}
+Here and below costs are in units of $k_{\rm B}T$. Even nonzero winding alone does not realize $H$.
+
+\begin{thm}[Critical winding]\label{wind}
+Let $\lambda_0>\lambda_1$ be the two largest eigenvalues of the symmetric one-layer transfer matrix on the width-$W$ cylinder and let $m_b(W)=\log(\lambda_0/\lambda_1)$. Uniformly for both choices of transverse sides,
+\begin{align}
+ m_b(W)&\asymp W^{-1},\label{gap}\\
+ 1-Q_b(N,W)&\asymp \exp(-N m_b(W)) &&(N\ge W),\label{long}\\
+ -\log Q_b(N,W)&\asymp (W/N)^2 &&(W\ge N).\label{wide}
+\end{align}
+In particular some $c>0$ satisfies $c\le Q_b(W,W)\le 1-c$ for every $W$.
+\end{thm}
+The notation $a\asymp b$ means $cb\le a\le Cb$ for positive constants independent of the displayed lengths. The use of the actual gap in \eqref{long} matters. A fixed uncertainty in $Wm_b(W)$ would be magnified in the exponent on very long cylinders. These estimates do not identify a limiting gap amplitude or the limiting twist ratio on a cube.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,font=\small]
+\begin{scope}[shift={(0,0.65)}]
+\fill[sea!5] (0,0) rectangle (6.2,1.42);
+\draw[ink,semithick] (0,0) rectangle (6.2,1.42);
+\foreach \x in {0,6.2} {\draw[rust,very thick,dashed] (\x,0)--(\x,1.42);}
+\draw[sea,very thick] (0,.58)--(.4,.58)--(.4,.87)--(1.1,.87)--(1.1,.37)--(2.4,.37)--(2.4,.65)--(3.2,.65)--(3.2,1.05)--(4.5,1.05)--(4.5,.58)--(6.2,.58);
+\draw[<->,ink] (0,1.66)--node[above]{$N$}(6.2,1.66);
+\draw[<->,ink] (-.25,0)--node[left]{$W$}(-.25,1.42);
+\node[ink] at (3.1,-.54) {Long tube \quad $N\ge W$};
+\end{scope}
+\begin{scope}[shift={(9.75,-.10)}]
+\fill[sea!5] (0,0) rectangle (1.9,3.0);
+\draw[ink,semithick] (0,0) rectangle (1.9,3.0);
+\foreach \x in {0,1.9} {\draw[rust,very thick,dashed] (\x,0)--(\x,3);}
+\foreach \y in {.75,1.5,2.25}{\draw[ink!60,dotted,thick](0,\y)--(1.9,\y);}
+\foreach \y in {.26,1.02,2.55}{\draw[sea,thick] (0,\y)--(.53,\y)--(.53,\y+.18)--(1.25,\y+.18)--(1.25,\y)--(1.9,\y);}
+\draw[<->,ink] (0,3.2)--node[above]{$N$}(1.9,3.2);
+\draw[<->,ink] (2.16,0)--node[right]{$W$}(2.16,3);
+\node[ink] at (.95,-.45) {Wide box \quad $W\ge N$};
+\end{scope}
+\end{tikzpicture}
+\caption{A longitudinal section. Identify the two dashed edges in each box. The green paths close across that seam. In a wide box, partitioning both transverse directions produces order $(W/N)^2$ disjoint tubes of width comparable with $N$. Independence is used only after deleting bonds between tubes.}\label{fig:tubes}
+\end{figure}
+
+A second observable measures the influence of a boundary across a film. Replace the first cycle by $\{0,\ldots,d\}$ with $d$ \emph{bonds}, and fix all spins on each end face to its prescribed sign. Put
+\[
+ F_b(W,d)=\log\frac{Z_{++}}{Z_{+-}}.
+\]
+\begin{thm}[Film estimate]\label{film}
+Allow also $W=1,2$ for free sides. For every $d\ge1$ the following limit exists, and both boundary conditions obey
+\begin{equation}\label{filmest}
+ f_d=\lim_{W\to\infty}\frac{F_{\fr}(W,d)}{W^2}\asymp d^{-2},
+ \qquad |F_b(W,d)-W^2f_d|\le C W/d\qquad(W\ge d).
+\end{equation}
+\end{thm}
+The leading term counts transverse areas of order $d^2$. The error is of perimeter order in those same units. It is smaller than the leading term by a factor $O(d/W)$ for a wide film. In particular, even as $d$ grows, changing the sides has a controlled effect. Direct bond counting would give an error of order $Wd$. The quantity $F_b$ is a difference of free energies at fixed thickness. A force would involve a thickness difference or derivative.
+
+\subsection{Comparison with earlier work}
+The signed FK identity \eqref{identity} is classical. See Caselle and Gliozzi \cite[(25)--(26)]{CG} and the fluctuating-boundary method of Hasenbusch \cite{Has93}. Hou et al.\ \cite{Hou} studied FK wrapping numerically on the simple cubic lattice. Early studies of the finite-size spectrum include Yurishchev's transfer calculations \cite{Yur} and the simulations of Weigel and Janke \cite{WJ}. Schuler et al.\ \cite{Sch} studied torus spectra of quantum critical systems. Matos \cite[(3.15)--(3.19)]{Matos} treats precisely the twisted ratio numerically and discusses the odd spectral contribution and the Casimir amplitude. Theorem~\ref{wind} gives two-sided bounds on the lattice at the fixed bulk critical coupling, uniformly in the aspect ratio. It makes no assumption of a single dominant odd state in a scaling limit.
+
+Hasenbusch \cite{Has10} studied the two film boundary conditions in the improved Blume--Capel model. The free-sided film upper bound by successive pinning already appears in Goel's near-critical surface-tension analysis \cite[proof of Proposition 4.5]{Surface}. The diagonal sum of a two-layer density and the use of increasing eigenfunctions have close precedents in Goel's massive scaling argument \cite[Lemmas 4.3--4.4]{Mass}. We use these methods at criticality, bound the gap on both sides, and control the error from changing lateral boundaries by a sum over distances to a cut.
+
+Duncan and Schweinhart \cite[\S6.4]{DS} give the homological percolation background. Tomar's Theorem~C \cite{Tomar} includes three-dimensional bonds over $\F_2$ and locates a sharp transition around a size-dependent median. A threshold of that kind need not control a fixed, size-independent parameter. Corollary~\ref{homology} concerns specific winding images at the bulk $K_c$. Pei \cite{Pei} studies homology and finite-size spectra on the square lattice.
+
+\section{Two critical estimates}\label{sec:inputs}
+We use the Edwards--Sokal coupling, FK positive association and comparison, ferromagnetic spin monotonicity and the Griffiths inequalities in their usual finite-volume forms \cite{Grimmett,FV}. In particular the ordinary FK weight of an open edge set $A$ is proportional to $2^{k(A)}(\e^{2K_c}-1)^{|A|}$, with isolated vertices counted in $k(A)$. To verify \eqref{identity}, expand each bond of sign $s_{xy}$ as
+\[
+ \e^{K_c s_{xy}\sigma_x\sigma_y}
+ =\e^{-K_c}\left[1+(\e^{2K_c}-1){\bf1}_{\{\sigma_y=s_{xy}\sigma_x\}}\right].
+\]
+The constraints on open edges have $2^{k(A)}$ solutions exactly when the sign product along every open cycle is positive. Indeed, propagate a chosen spin from one vertex per component. Otherwise no solution exists. This also proves the ratio identity for sums restricted to any common collection of edge sets of positive weight. We apply monotonicity only in the ordinary FK measure. Moving a negative seam is a spin change of variables, with the signs of forced open bonds retained in the expansion.
+
+Write $\Q_r=[-r,r]^3\cap\Z^3$ and use maximum distance. The following two inputs are the only critical estimates used in the geometric arguments.
+\begin{lem}[Separated assignments]\label{pin}
+In any finite subgraph of the cubic lattice with bonds in $[0,K_c]$, arbitrary fields and earlier pins, consider two disjoint sets of unpinned sites $I,J$ with $\diam I\le a s$ and $\dist(I,J)\ge b_0s$, for $s\ge1$, $a,b_0>0$. For any assignments $i,j$,
+\begin{equation}\label{odds}
+ C^{-1}\le\frac{\Prob(i,j)}{\Prob_I(i)\Prob_J(j)}\le C,
+ \qquad C=C(a,b_0).
+\end{equation}
+\end{lem}
+\begin{lem}[Correlated blocks]\label{block}
+In the free zero-field cube $\Q_R$ take $A=\{0,\ldots,m-1\}^3$, $B=A+3me_1$, $m=\lfloor\delta R\rfloor$. For a fixed sufficiently small $\delta>0$ and all $R\ge R_0$, the spin sums $U,V$ on these blocks satisfy $\corr(U,V)\ge c_0>0$. Both blocks lie in $\Q_{\lfloor R/2\rfloor}$.
+\end{lem}
+Lemma~\ref{pin} follows from Huang \cite[Corollary 14.10]{Huang} by dividing $I$ into a bounded number of smaller pieces, conditioning in sequence. Lemma~\ref{block} is Goel \cite[Lemma 4.2]{Mix}. These are recent preprints. Appendix~\ref{append} gives an alternative proof of both lemmas from explicit two-point and plus-boundary estimates, without those two results.
+
+\paragraph{Local use of the assignment bound.}
+Suppose two domains agree around a patch out to a distance comparable with $s$, including all previous pins there. Subdivide the patch into boundedly many pieces small compared with that distance. For each piece condition on the separating vertex boundary of a common box. Inside, the specification is identical in the two systems. In the common free box with the earlier pins retained, \eqref{odds} compares the piece probability given any shell assignment with its free-shell value. Averaging over the two exterior laws and multiplying successive conditional probabilities gives a bounded ratio between the domains. This works even for rare joint assignments. We truncate at actual free faces and lift small boxes locally at periodic faces, as in \cite[\S2]{Mix}. For bounded scales we use the finite-energy bound. This argument also compares expectations of arbitrary nonnegative functions of the patch by summation.
+
+\section{Free energy of a film}\label{sec:film}
+\subsection{Terminal comparison and a fixed aspect ratio}
+Identify the spins of each end face separately, leaving two free terminal spins. Their correlation is
+\begin{equation}\label{terminal}
+ \frac{Z_{++}-Z_{+-}}{Z_{++}+Z_{+-}}=\tanh(F_b/2).
+\end{equation}
+This proves nonnegativity and monotonicity of $F_b$ under restoration of deleted bonds by Griffiths. Transverse edges within the end faces contribute the same factor to both pinned partition sums. If a transverse cut separates tiles except for common terminals, the log ratios add, since the terminal signs are prescribed.
+
+Return to the original graph without terminal identifications. In the unpinned law write $A+$ for the all-plus assignment on $A$ and use analogous notation for other signs. For subsets of opposite ends put
+\[
+ F(A,B)=\log\frac{\Prob(A+\mid B+)}{\Prob(A+\mid B-)}
+       =\log\frac{\Prob(A+,B+)}{\Prob(A+,B-)}.
+\]
+Spin reversal makes this symmetric in $A,B$. Partition one face into $O((W/d)^2)$ patches of diameter $O(d)$ for $W\ge d$. Fix the patches to plus one at a time. At each step Lemma~\ref{pin} bounds the log cost of changing the opposite end's sign by a constant, with the previous patches retained. Thus $F_b(W,d)\le C(W/d)^2$.
+
+For a matching positive cost at one aspect ratio, choose $R=\lceil d/\delta\rceil+R_0$ in Lemma~\ref{block}, so $m\ge d$. Let $H_{AB}$ be the event that some FK cluster meets both blocks. Coloring clusters independently gives $\E UV=\E[UV{\bf1}_{H_{AB}}]$. By the zero-field Lebowitz inequality \cite{Leb}, summed with nonnegative coefficients,
+\[
+ \E U^2 V^2\le\E U^2\,\E V^2+2(\E UV)^2\le3\E U^2\,\E V^2.
+\]
+Cauchy--Schwarz gives $\Prob(H_{AB})\ge c_0^2/3$. In the free cube, force open every edge internal to each of the two regions $x_1\le m-1$ and $x_1\ge m-1+d$, wiring each region separately. This increases the connection probability. It becomes the two-terminal correlation of a free-sided film of width $2R+1$. By \eqref{terminal},
+\begin{equation}\label{oneaspect}
+ F_{\fr}(2R+1,d)\ge 2c_0^2/3,\qquad 2R+1\asymp d.
+\end{equation}
+
+\subsection{The cost of cutting along a lateral edge}
+\begin{lem}\label{cut}
+For $W\ge8d$ and $k\ge1$,
+\begin{align*}
+ 0\le F_{\fr}(kW,d)-k^2 F_{\fr}(W,d)&\le C k^2 W/d,\\
+ 0\le F_{\per}(W,d)-F_{\fr}(W,d)&\le C W/d.
+\end{align*}
+\end{lem}
+\begin{proof}
+Cut a transverse square of side $kW$ into $k^2$ tiles of side $W$ by deleting transverse edges across the cuts. For the second comparison cut open the two transverse periods of one tile. The resulting pin costs add, and restoring edges is monotone as observed above.
+
+First, in both domains remove the pins in a rim of width $d$ on both ends of each tile. To bound the change, keep one end fixed and restore the rim of the other in $O(W/d)$ patches per tile. The conditional log cost per patch for the two possible opposite signs is bounded by Lemma~\ref{pin}, even with the retained pins. Use symmetry of $F(A,B)$ to change the other end. This costs $O(k^2 W/d)$ in total.
+
+Second, compare the two remaining joint pin probabilities, $++$ and $+-$, separately between the two domains. On each end, group the retained sites according to their distance from the tile boundary in dyadic bands $[r,2r)$, $r=d,2d,4d,\ldots$. The band is contained in four strips of length at most $W$ and width at most $2r$. Partition it into $O(W/r)$ pieces of diameter at most $r/10$, adjusting bounded scales. Reveal these assignments in the same order in both domains. Each piece admits a common neighborhood of radius comparable with $r$, truncated only at actual film ends. Even for $r>d$, when this neighborhood can meet both end faces, all earlier pins within it agree. The local comparison of Section~\ref{sec:inputs} bounds the change of log probability by a constant per piece. Summing $\sum_{j\ge0}W/(2^j d)=2W/d$ per tile and end gives the bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{film}]
+Set $f_d=\sup_{X\ge d}F_{\fr}(X,d)/X^2$. The upper bound and \eqref{oneaspect} give $c/d^2\le f_d\le C/d^2$. Fix $W\ge8d$ and any $X$ in this supremum. Tiling a square of side $XW$ in two ways gives
+\[
+ W^2 F_{\fr}(X,d)
+ \le F_{\fr}(XW,d)
+ \le X^2 F_{\fr}(W,d)+C X^2 W/d .
+\]
+The first inequality uses deletion, the second Lemma~\ref{cut}. Divide by $X^2$ and take the supremum over $X$. This gives the free-side error bound directly. Lemma~\ref{cut} gives the periodic one. For $d\le W<8d$ the upper bounds suffice. Division by $W^2$ now proves convergence for both choices of sides.
+\end{proof}
+
+\section{Propagation and winding}\label{sec:transfer}
+\subsection{Length at least the width}
+Let $H_b(u)$ be the sum of transverse spin products within a layer $u$. Put
+\[
+ T_{uv}=\exp\{K_c[H_b(u)/2+u\cdot v+H_b(v)/2]\}.
+\]
+The interlayer kernel is the tensor power of a two-by-two matrix with eigenvalues $\e^{K_c}\pm\e^{-K_c}$, both positive. The two diagonal factors preserve positive definiteness. Global reversal $S u=-u$ commutes with $T$. Write $\lambda=\lambda_0$ for the Perron eigenvalue, $\psi$ for its positive unit eigenvector and $\lambda_o$ for the largest odd eigenvalue. The stationary reversible layer chain on the infinite cylinder has kernel and invariant measure
+\[
+ P_{uv}=\frac{T_{uv}\psi_v}{\lambda\psi_u},\qquad \pi_u=\psi_u^2.
+\]
+These formulas follow by free exhaustion in the first direction and the Perron theorem.
+
+\begin{lem}\label{tracestep}
+There are positive constants $a<1$ and $C$ such that
+\[
+ a\le\frac{P^W_{uv}}{\pi_v}\le C,\qquad
+ \tr P^W\le C,\qquad (\lambda_1/\lambda)^W\le1-a .
+\]
+\end{lem}
+\begin{proof}
+The first ratio equals the two-layer joint probability at separation $W$ divided by its marginal product. For free sides use Lemma~\ref{pin} in finite cylinders and take the limit. For periodic sides divide one layer into boundedly many patches with local lifts and use the local comparison against the other layer, preserving earlier pins. The upper bound at $v=u$ summed with weights $\pi_u$ gives the trace estimate. Subtract $a{\bf1}\pi^\top$ from $P^W$ and divide by $1-a$ to obtain a stochastic matrix. On mean-zero vectors its eigenvalues have modulus at most one, giving the last assertion.
+\end{proof}
+
+\begin{lem}\label{oddstep}
+For $\rho=\lambda_o/\lambda$ one has $\rho\ge\exp(-C/W)$ and $\lambda_1=\lambda_o$.
+\end{lem}
+\begin{proof}
+Embed a free cube of radius $R=\lfloor W/4\rfloor$ inside the cylinder. Take $U,V$ as in Lemma~\ref{block}. The cross moment can only increase by Griffiths. The two variances increase by at most a constant factor by the local comparison applied to the nonnegative functions $U^2,V^2$ inside the cube. All means vanish by reversal. Thus the correlation in the cylinder is at least $c>0$.
+
+Condition the first sum on its last layer and the second on its first layer. These two conditional expectations $u,v$ are odd functions of a layer with $L^2(\pi)$ norms bounded by the original norms. By the Markov property,
+\[
+ \E UV=\langle u,P^{2m+1}v\rangle_\pi
+ \le \rho^{2m+1} \|U\|_2\|V\|_2 .
+\]
+Since $2m+1\asymp W$, this gives the lower bound on $\rho$. For bounded remaining widths use positive definiteness.
+
+For the eigenvalue identification we adapt the argument of Peres in \cite[Lemma 3]{Nacu} and \cite[Lemma 4.4]{Mass}. The kernel $P$ preserves increasing functions by conditioning on the present layer and passing to the infinite future from a ferromagnetic free exhaustion. The principal upper-set indicators span all functions by triangularity in a linear extension of the spin order. Some centered indicator has a nonzero projection onto the top nonconstant eigenspace. Applying powers of $P$ to it and dividing by the corresponding powers of $\lambda_1/\lambda$ gives a nonconstant increasing eigenfunction $g$ in the limit, by reversibility and positivity of the spectrum. Now $g(u)-g(-u)$ belongs to that eigenspace and is odd and nonzero, since $g$ has different values on the maximal and minimal configurations. This argument also allows multiplicity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{wind}]
+The lemmas prove \eqref{gap}. Reversing all $W^2$ bonds between the last and first layers inserts the reversal operator in the trace. The diagonal similarity between $T/\lambda$ and $P$ commutes with reversal. Hence
+\begin{equation}\label{oddtrace}
+ 1-Q_b(N,W)=\frac{2\tr_{\odd}P^N}{\tr P^N}.
+\end{equation}
+For $N\ge W$, the spectrum is in $(0,1]$ and
+\[
+ 1\le\tr P^N\le C,\qquad
+ \rho^N\le\tr_{\odd}P^N\le\rho^{N-W}\tr P^W\le C'\rho^N.
+\]
+The last step uses $\rho^{-W}\le C''$. This proves \eqref{long}.
+
+For $W\ge N$, keep a transverse film of thickness $d=\lfloor N/2\rfloor$ and force open every edge of the complement, including the transverse edges within the two terminal planes. This can only decrease the no-odd probability. The complement wires the two ends together without winding in the first direction. Place the reversed seam in the film. For each sign of the common terminal, a spin flip on one side of the seam within the film changes the twisted film sum to the ordinary one with opposite terminal signs. The complementary factors cancel. By Theorem~\ref{film},
+\[
+ Q_b(N,W)\ge \exp[-F_b(W,d)]\ge\exp[-C(W/N)^2].
+\]
+For the opposite inequality, delete edges to leave $\lfloor W/N\rfloor^2$ disjoint tubes with period $N$ and free transverse squares of side $N$, isolating all unused vertices. Deletion increases the no-odd probability. The tubes are now independent, and each winds with probability at least $c>0$ by \eqref{long} and \eqref{gap}. This gives $Q_b(N,W)\le(1-c)^{\lfloor W/N\rfloor^2}$ and proves \eqref{wide}.
+\end{proof}
+
+\subsection{The same gap in a spin measurement}
+\begin{cor}\label{mag}
+For the stationary infinite cylinder let $M_j$ be the sum of all spins in layer $j$. For each fixed $W$,
+\[
+ -\lim_{n\to\infty}\frac1n\log\E[M_0M_n]=m_b(W).
+\]
+Thus the longitudinal exponential correlation length of the layer magnetization is comparable to $W$.
+\end{cor}
+\begin{proof}
+For the analogous projection argument in heat-bath dynamics see \cite[\S7 and Appendix A]{CEGW}. Here the chain propagates in space. The increasing eigenfunction $g$ of Lemma~\ref{oddstep} increases strictly across at least one single-site flip, at a site $i$ say. Set $h(u)=g(u\text{ with spin }i\text{ set to }-1)$. Then $h$ is increasing and $D=g-h$ is nonnegative, supported on $u_i=+1$, with strictly positive mean by full support. Hence
+\[
+ \cov_\pi(g,u_i)=\cov_\pi(h,u_i)+(1-\E_\pi u_i)\E_\pi D>0.
+\]
+Here the layer marginal is positively associated by free exhaustion, so all other site covariances with $g$ are nonnegative as well. Thus $M$ has a nonzero projection onto the first excited eigenspace. Since $\E_\pi M=0$, the spectral expansion bounds $\langle M,P^n M\rangle_\pi$ above and below by positive multiples of $\rho^n$. The multiples may depend on $W$. Taking logarithms proves the assertion.
+\end{proof}
+
+\subsection{Which directions wind together?}
+\begin{cor}\label{homology}
+On the cubic torus of side $L\ge3$, let $\mathcal H$ be the image of the open cycle space in $H_1(\mathbb T^3;\F_2)=\F_2^3$. For every subset $J\subseteq\{1,2,3\}$,
+\[
+ \Prob\{\mathcal H=\operatorname{span}(e_j:j\in J)\}\ge c>0
+\]
+uniformly in $L$.
+\end{cor}
+\begin{proof}
+For large $L$, take for each $j\in J$ a straight periodic tube in direction $j$ and confine the other coordinates to central intervals of length $\lfloor L/4\rfloor$. An odd longitudinal cycle has winding vector $e_j$ modulo two. By deletion and Theorem~\ref{wind}, each of these increasing requirements has probability bounded below. Their intersection has the same property by FKG, even if tubes overlap.
+
+Reveal all bonds within these tubes. For each omitted direction keep a film of thickness $\lfloor L/4\rfloor$ across its outer seam disjoint from the revealed bonds. Uniformly under the revelations the no-odd probability in that direction is bounded below by the forced-complement comparison above. For this comparison one may change even revealed closed exterior bonds to open, by monotonicity in the boundary configuration. The conditional FK measure is positively associated, so the decreasing requirements for the omitted directions hold jointly with probability bounded below. Together these conditions give precisely the indicated subspace. At the finitely many small sizes prescribe only straight basis cycles and close the remaining edges.
+\end{proof}
+The corollary covers the eight coordinate subspaces. It gives no estimate for the other subspaces of $\F_2^3$.
+
+\section{Conditioning on interiors}\label{cores}
+The cube estimate in Theorem~\ref{wind} already controls the unconditioned winding probabilities. We ask how stable such a comparison is under partial summation. A natural way to compare sizes $L$ and $2L$ is to assemble eight cells, leave their interiors unchanged and sum a layer of bonds near each boundary. We quantify the cost of requiring the comparison for \emph{every} choice of the interiors.
+
+Write $Q_L=Q_{\per}(L,L)$, $B_L=Q_L(1-Q_L)$ and let $U_L,V_L$ be the unnormalized FK weights for absence and presence of odd first winding, respectively, with $Z_L=U_L+V_L$. Consider $B_{2L}^2/B_L^3$. The choice of powers has a simple motivation. A lower bound $B_{2L}^2\ge a_L B_L^3$ with $-\log a_L=o(L)$ would force $u_L=-\log B_L$ to satisfy $u_{2L}/(2L)\le(3/4)u_L/L+o(1)$, hence $u_L/L\to0$ along doublings. Clearing denominators gives the ratio of
+\[
+ \mathcal T=(U_{2L}V_{2L})^2 Z_L^6,\qquad
+ \mathcal S=(U_LV_L)^3 Z_{2L}^4.
+\]
+Use the same four labelled large tori and six labelled small tori on both sides. Each large torus consists of a $2\times2\times2$ array of $L$-cells. There are $38$ cells in total. In each prescribe the bonds with both endpoints in the central cube of side $M=L-2w$, $1\le w\le L/4$, and sum all other bonds. The distance in bonds between successive such cores is $d=2w+1$.
+
+\begin{thm}[Depth of the summed layer]\label{depth}
+Let $a^*_{L,w}$ be the minimum of the restricted ratios $\mathcal T/\mathcal S$ over common labelled assignments. Let $a^{\rm open}_{L,w}$ be the ratio with every core bond open. Uniformly in the allowed lengths,
+\begin{align}
+ -\log a^*_{L,w}&=8 f_d L^2+O(L/d),\label{mincost}\\
+ -\log a^{\rm open}_{L,w}&=5 f_d L^2+O(L/d).\label{opencost}
+\end{align}
+In particular, along any sequence $L\to\infty$ the minimum is bounded away from zero exactly when $w=\Omega(L)$, and $-\log a^*_{L,w}=o(L)$ exactly when $w/\sqrt L\to\infty$.
+\end{thm}
+
+\begin{proof}
+Let $q_j^{\op},q_j^{\cl}$ denote the conditional no-odd probabilities on side $jL$ when all cores there are open or closed, respectively. All probabilities of both outcomes are positive, since the free layer contains a winding circuit and one may also close all its edges. The normalization of each restricted torus cancels separately. Each large torus contributes a single numerator event and each small one a single denominator event. Absence is decreasing and presence increasing under the ordinary FK order on the fixed bonds. Thus all extrema are attained simultaneously, giving
+\begin{equation}\label{minimum}
+ a^*_{L,w}=\frac{(q_2^{\op})^2(1-q_2^{\cl})^2}
+                   {(q_1^{\cl})^3(1-q_1^{\op})^3}.
+\end{equation}
+By averaging, $q_j^{\op}\le Q_{jL}\le q_j^{\cl}$. Both factors in the denominator of \eqref{minimum} and $1-q_2^{\op}$ are bounded below by Theorem~\ref{wind}. To bound $1-q_2^{\cl}$ retain only a longitudinally periodic corridor of free transverse width $w$ in the unprescribed margins. Deleting other edges gives $-\log(1-q_2^{\cl})\le CL/w$ by \eqref{long}. For $w=1,2$ one may retain a single straight circuit, with each successive bond open with conditional probability at least $\tanh K_c$.
+
+Now open all cores. As in the proof of \eqref{wide}, forcing open the complement of the film across the outer seam gives $q_j^{\op}\ge\exp[-F_{\per}(jL,d)]$. The film has no prescribed bonds in its interior. In the other direction, delete all unprescribed edges except the direct films between adjacent core faces in the first direction, each of transverse side $M$. Set $F=F_{\fr}(M,d)$. On a small torus the two film terminals are the same core. On a large torus there are four separate rows, each with two cores and two films. Exactly one film per row is reversed in the twisted sum. With terminal weights $A,D$ satisfying $A/D=\e^F$, the ordinary sum per row is $2(A^2+D^2)$ and the twisted sum is $4AD$. Thus
+\[
+ q_1^{\op}\le\e^{-F},\qquad
+ q_2^{\op}\le\left(\frac{2AD}{A^2+D^2}\right)^4\le 16\e^{-4F}.
+\]
+Theorem~\ref{film} and $(L^2-M^2)f_d=O(L/d)$ give
+\[
+ -\log q_j^{\op}=j^2 L^2 f_d+O(L/d).
+\]
+When $M<d$, $L/d$ is bounded, so the forced-complement bound suffices. Substitution in \eqref{minimum} proves \eqref{mincost}. For identical open cores both superscripts $\cl$ become $\op$. The denominator then subtracts $3f_dL^2$ from the leading cost, giving \eqref{opencost}.
+
+Finally, putting $x=L/d$, we have $cx^2-C'\le-\log a^*_{L,w}\le Cx^2$ by absorption of the linear error. Boundedness above of the cost is equivalent to boundedness of $x$. Dividing by $L$ gives the second equivalence since $x^2/L=L/d^2$ and $2w\le d\le3w$.
+\end{proof}
+The multipliers in \eqref{mincost}--\eqref{opencost} depend on the comparison chosen. The identical-open example is invariant under permutations of the cores. It gives the same obstruction for any comparison performed separately for each multiset of core patterns. No such restriction is placed on a sum allowing compensation between different interiors.
+
+\section{Interpretation and scope}
+On a long cylinder the inverse transfer gap measures the slowest decay length in the propagation direction. A finite transverse width cuts this length off at order $W$ at the bulk transition. The exact odd trace \eqref{oddtrace} explains why the twist detects this scale. On wide boxes the logarithmic cost grows with the number of transverse squares of side comparable with $N$. The independent tubes yield one side of the estimate. The opposite side must still account for every bond between those tubes, and follows from a film with fully wired exterior.
+
+These statements constrain the finite-size behaviour of the microscopic model. They leave open the existence and values of limits such as $Wm_{\per}(W)$ and $d^2f_d$. The bulk critical coupling enters as an input. The depth in Theorem~\ref{depth} quantifies sensitivity to conditioning and has no immediate interpretation as an interface thickness.
+
+\appendix
+\section{An alternative derivation of the critical inputs}\label{append}
+Here we derive Lemmas~\ref{pin} and \ref{block} without invoking the conditional-odds theorem of Huang or the block lemma of Goel. We specify the remaining estimates so that this route can be checked separately. It uses the separator method of Li, Mei and Xia \cite[\S\S3--4]{LMX} and the signed-field covariance theorem of Ding, Song and Sun \cite[Corollary 1.3]{DSS} (DSS). In a finite ferromagnet DSS bounds a pair covariance in arbitrary real fields by the zero-field covariance on the same graph. Pins follow by limits.
+
+\subsection{Two-point and boundary estimates}
+Let $\mu$ be the critical free state, $G(x)=\mu(\sigma_0\sigma_x)$, $g(r)=G(re_1)$, $\chi_r=\sum_{x\in\Q_r}G(x)$ and $D_r=\sum_{x\in\Q_r}G(x)^2$. Write $S_r=\{x:|x|_\infty=r\}$ and let $m^+(r)$ be the mean at the origin with plus on $S_r$. We use, for $1\le r\le R$,
+\begin{align}
+ \chi_r&\asymp r^3g(r),\qquad
+ \min_{\Q_{8r}}G\gtrsim g(r),\qquad
+ \sup_{|x|_\infty\ge r}G(x)\lesssim g(r),\qquad
+ \frac{g(R)}{g(r)}\lesssim\frac rR,\label{scales}\\
+ m^+(r)&\lesssim\sqrt{g(r)}.\label{plus}
+\end{align}
+For \eqref{scales} see Chang, Liu, Ma and Xu \cite[(3.1)]{CLMX}. To clarify the provenance of \eqref{plus}, their Theorem 2.11 gives $D_r\lesssim\chi_r^2/r^3$. Section 3 of that paper is a proof sketch. We use the precise dyadic estimate from their companion source \cite{CLMXLean}, \ogit{Wall}{wiredTimeBound}, with the definitions in \ogit{Wired/Basic}{Wired/Basic} and \ogit{Record/Basic}{Record/Basic}. In the present notation it gives
+\[
+ m^+\left(\left\lceil C\sum_{j=0}^k 2^j
+ \frac{D_{2^j}}{\chi_{2^j}^2/2^{3j}}\right\rceil\right)
+ \le 12\sqrt{g(2^k)}.
+\]
+The radius on the left is at most $C'2^k$. For large $r$ take the largest $k$ with $C'2^k\le r$. Monotonicity and comparison at fixed ratios in \eqref{scales} give \eqref{plus}. Bounded radii are absorbed in the constant. These scale estimates are the external critical inputs to this appendix.
+
+\subsection{The cost of separating two plus assignments}
+We include the finite entropy argument of \cite[Lemmas 4.1--4.2]{LMX}. In a finite zero-field ferromagnet let $A,D$ prescribe plus on two disjoint sets separated by a third set $S$, disjoint from both. Temporarily let $\mu=\mu_J$ be this finite law and $\nu=\mu(\cdot\mid A,D)$. Then
+\begin{equation}\label{sep}
+ \log\frac{\mu(A,D)}{\mu(A)\mu(D)}
+ \le \sup_{h\ge0}\left[-\log\nu\big(\exp(-\textstyle\sum_{z\in S} h_z\sigma_z)\big)\right].
+\end{equation}
+
+Indeed, minimize the relative entropy to $\mu_J$ over laws with prescribed spin means $m$, and call the cost $H_J(m)$. Freeze coordinates of absolute mean one. On the remaining full-support cube the optimizer is the exponential field tilt with the given means. This follows by minimizing the log normalizer minus the field paired with the means, a strictly convex coercive function for means in the open cube. Differentiating the optimized cost in $J_{xy}$ gives the zero-field pair minus the optimizing pair, hence at least $-m_xm_y$ by DSS. The field derivatives cancel at the optimizer.
+
+Take any law $\eta\ll\nu$ with nonpositive means on $S$. With $m$ its mean vector, delete the bonds between $\{m>0\}$ and its complement. At fixed $m$ these deletions can only decrease the cost. In the resulting graph $J'$ the two pin sets are in disjoint collections of components. Every law with these means satisfies both pin events. Thus
+\begin{align*}
+ D(\eta\Vert\nu)-\log\mu(A,D)&\ge H_J(m)\ge H_{J'}(m)\\
+ &\ge -\log\mu_{J'}(A)-\log\mu_{J'}(D)
+ \ge -\log\mu(A)-\log\mu(D),
+\end{align*}
+the last step by Griffiths applied to the plus indicators. Minimize $\nu(\exp(-h\cdot\sigma_S))$ over $h\ge0$. This minimum exists since the all-minus shell has positive probability. The tilted law has nonpositive means on $S$, and each such mean times its field is zero by the first-order conditions. Its entropy relative to $\nu$ equals the right side of \eqref{sep}. This proves the inequality.
+
+In the applications below $D$ pins a complete outer shell. Along free exhaustion the entire conditional law on the inner separator is therefore unchanged, by the spatial Markov property. The supremum on the right stays fixed while the left converges to the corresponding infinite-volume expression.
+
+\subsection{One bounded density for many shells}
+Return to the infinite free state. For a nonzero sum $X=\sum h_x\sigma_x$, $h_x\ge0$, put $M=\mu|X|$ and $b=\nu(X)/M$ for a plus conditioning $\nu$. By Lebowitz and interpolation,
+\begin{equation}\label{fourth}
+ \mu(X^4)\le3\mu(X^2)^2,\qquad M\ge\sqrt{\mu(X^2)/3}.
+\end{equation}
+Write $X_\pm=\max(\pm X,0)$. Stochastic domination gives $\nu(X_+)\ge M/2$. If $0\le b\le1/4$ then $\nu(X_-)\ge M/4$. The inequality $\e^{-x}\ge1-x+x_-^2/2$ gives
+\begin{equation}\label{tilt}
+ \nu(\e^{-X})\ge 1-bM+M^2/32\ge1-8b^2,\qquad
+ -\log\nu(\e^{-X})\le16b^2 .
+\end{equation}
+
+First take $A$ plus on $\Q_l$, $D$ plus on $S_{8l}$ and $S=S_{4l}$. Every separator mean under $\nu$ is at most $C\sqrt{g(l)}$ by comparison to a plus cube of radius $l$ and \eqref{plus}. Divide the separator into $O(k^2)$ patches of diameter at most $a=\lfloor l/k\rfloor$ with $k$ a sufficiently large fixed integer. For $l\ge2k$, a nonnegative weighted sum on one patch satisfies by \eqref{scales} and \eqref{fourth}
+\[
+ M\ge c\sqrt{g(a)}\sum h_x,\qquad b\le C\sqrt{g(l)/g(a)}\le C/\sqrt k\le1/4.
+\]
+Under $\nu$ the exponentials on the patches are decreasing, so FKG bounds the full moment below by the product of the patch moments. By \eqref{tilt} and \eqref{sep}, $\mu(A\mid D)/\mu(A)$ is bounded by an absolute constant. For bounded $l$ use $\mu(A)>0$. Among assignments on $\Q_l$, the plus assignment maximizes the density given $D$, by Bayes and ferromagnetic monotonicity. Thus this bounds the entire density. This is the fixed-ratio form of the comparison in \cite[Proposition 3.1]{LMX}, with extra room for the choice of vertex boundary.
+
+Now take $A$ plus on $\Q_r$ and $D$ plus on $S_R$, $R=8^{n+1}r$. Observe jointly all shells $S_{s_j}$ where $s_j=8^jr$, $1\le j\le n$, writing $\mathcal G$ for these observations. The density given $D$ is bounded since the shells fit in $\Q_{R/8}$. The density given $A$ is $\mu(A\mid\mathcal G)/\mu(A)$. The innermost observed shell screens all others, and its plus assignment maximizes this ratio. The same estimate at scale $r$ applies. Conditional on $\mathcal G$ the two events are independent, so the density of $\nu=\mu(\cdot\mid A,D)$ on all observations satisfies
+\[
+ f=\frac{\mu(A\mid\mathcal G)}{\mu(A)}
+   \frac{\mu(D\mid\mathcal G)}{\mu(D)}
+   \frac{\mu(A)\mu(D)}{\mu(A,D)}\le B
+\]
+by FKG, uniformly in $r,n$.
+
+\subsection{A shell that works for every nonnegative weighting}
+The selection of a shell of small influence is related to \cite[\S3.5]{CLMX}. The joint density above lets us choose a shell before optimizing the separator fields. Normalize each nonzero nonnegative weighted sum $X_j$ on $S_{s_j}$ by $\mu|X_j|=1$. By \eqref{fourth}, $\mu(X_j^2)\le3$. The pair lower bound in \eqref{scales} gives $\sum h_x\le C/\sqrt{g(s_j)}$. For $i<j$ the pair distances between shells are comparable to $s_j$. Hence, enlarging $C\ge3$ if necessary,
+\[
+ 0\le\mu(X_iX_j)\le C_1\sqrt{g(s_j)/g(s_i)}\le C\,2^{-(j-i)}.
+\]
+Thus $\mu((\sum_j X_j)^2)\le3Cn$. Cauchy--Schwarz and $\mu(f^2)\le B$ give
+\[
+  \sum_j\nu(X_j)\le\sqrt{3BCn}.
+\]
+It follows that on one shell every nonnegative weighting satisfies
+$\nu(X)\le \sqrt{3BC/n}\,\mu|X|$. Otherwise select a violating normalized sum on each shell, contradicting the last display. Taking $n\ge192BC$, \eqref{tilt} and \eqref{sep} on this single shell give
+\begin{equation}\label{pinrate}
+ 0\le\log\frac{\mu(A,D)}{\mu(A)\mu(D)}\le48BC/n\le1/4 .
+\end{equation}
+
+Write $M_A,M_D$ for the events that the respective sets are monochromatic with sign unspecified. Their indicators are products of $(1+\sigma_i\sigma_j)/2$ along spanning trees on the two vertex sets, allowing nonneighbor pairs. Griffiths implies $\mu(M_A M_D)\ge\mu(M_A)\mu(M_D)$. By reversal the separately wired two-terminal correlation $u$ therefore satisfies
+\[
+ 1+u\le(1+u)\frac{\mu(M_A M_D)}{\mu(M_A)\mu(M_D)}
+       =\frac{\mu(A,D)}{\mu(A)\mu(D)}\le \e^{1/4}.
+\]
+In particular $u\le1/2$. Fix such an $n$ and write $\kappa=8^{n+1}$ for the geometric separation factor.
+
+\subsection{From terminal spins to arbitrary assignments}
+We adapt the two-ghost argument of Huang \cite[Lemma 14.5 and \S14.4.1]{Huang}. Suppose first that $I\subset\Q_r$ and $J$ is outside the interior of $\Q_{\kappa r}$. On a finite subgraph with arbitrary fields absorb earlier pins as fields. Denote the two-set assignment probabilities by $p(i,j)$.
+
+Join a new spin to all sites of $I$ and another new spin to all sites of $J$, each with strength $t>0$. Any strictly positive two-spin marginal has log weights of the form $c+h_1s+h_2s'+j_t ss'$. The coefficient $4j_t$ is the log cross ratio of its four entries. Add fields $-h_1,-h_2$ to the two new spins, leaving this interaction unchanged. Their covariance is now $\tanh j_t$, bounded by DSS by the zero-field correlation on the augmented graph. As $t\to\infty$ the common factors enforcing agreement cancel, so
+\[
+ 4j_t\ \longrightarrow\
+ \log\frac{p(+,+)p(-,-)}{p(+,-)p(-,+)}.
+\]
+Here each sign prescribes its whole set. The zero-field limit wires $I,J$ separately. By Griffiths we may increase the bonds, restore missing vertices, enlarge $I$ to $\Q_r$ and attach the entire outer shell to the $J$ terminal. Once the shell sign is fixed, the exterior factor is independent of inner spins and equal for the two signs by reversal. This gives exactly the terminal bound just proved. Consequently the extreme cross ratio is at most $\exp(4\operatorname{arctanh}(1/2))=9$.
+
+For $i\le i'$ the difference $\log p(i',j)-\log p(i,j)$ is increasing in $j$, by ferromagnetic monotonicity of the conditional odds under a single upward flip and telescoping. Thus the absolute change of $\log p(i,j)-\log p(i,j')$ along any upward chain in $i$ is at most the corresponding increment with $j=+$ and $j'=-$. Join two arbitrary assignments through their coordinatewise minimum. Each of the two chains costs at most $\log 9$, so all cross ratios lie between $1/81$ and $81$. Summing the cross-product inequalities over the two comparison assignments yields \eqref{odds} on this separated pair.
+
+For general $I,J$ in Lemma~\ref{pin} partition $I$ into a bounded number of pieces of diameter small compared with $b_0s/\kappa$. Center a translated inner cube on each piece with the required outer cube missing $J$ in its interior. Pin successive pieces identically in the conditional and unconditional laws. The product of the bounds gives \eqref{odds}. For bounded $s$ use single sites. The conditional log odds at one site can vary by at most $24K_c$ when all six neighbors change, uniformly in any fixed field. This completes the alternative proof of Lemma~\ref{pin}.
+
+\subsection{Correlated free blocks}
+Write $G_R$ for the free pair on $\Q_R$ and let $x,y\in\Q_{\lfloor R/2\rfloor}$. Condition $\mu$ on the external neighbors of $\Q_R$. For every assignment DSS bounds the conditional covariance above by $G_R(x,y)$. Each absolute conditional mean is bounded by $m^+(\lfloor R/2\rfloor)$ by comparison with a smaller plus box. Thus for $R\ge2$,
+\[
+ 0\le G(x-y)-G_R(x,y)\le C g(R),
+\]
+where the lower inequality is Griffiths. For $m=\lfloor\delta R\rfloor$ and the blocks of Lemma~\ref{block}, all cross pairs in the infinite state are at least $c g(m)$. Since $g(R)/g(m)\le C m/R$, choose $\delta$ small enough that the error is at most half this lower bound, then take $R_0$ large enough for $m\ge1$. Consequently
+\[
+ \E UV\gtrsim m^6g(m),\qquad \max(\E U^2,\E V^2)
+ \le m^3\chi_{2m}\lesssim m^6g(m).
+\]
+This proves Lemma~\ref{block}.
+
+\section*{Proof companion and scope}
+The Lean 4 companion verifies the finite signed spin expansion, cycle criterion, FK ratio, transfer traces and positive definiteness. From explicit hypotheses it derives the gap and winding bounds, layer magnetization decay rate, film limit and error, coordinate-subspace argument and depth estimates. It also checks parts of the separator, shell and block proofs in Appendix~\ref{append}.
+
+The companion does not certify the full lattice theorems. Lattice coverings and wirings, infinite-volume limits, correlation inequalities, spectral decompositions and variational inputs still require the written arguments or cited results. The external formalization \cite{CLMXLean} is separate.
+
+\section*{Authorship and use of AI}
+K. H\"ubner directed the project. OpenAI Codex was used extensively to develop arguments, search for prior work, draft and revise the text, implement Lean proofs and run internal checks. This manuscript is primarily AI-generated. Internal checks do not constitute independent peer review.
+
+\begin{thebibliography}{99}
+\fontsize{9.5pt}{11.4pt}\selectfont\raggedright\setlength{\itemsep}{2.5pt}
+\bibitem{CG} M. Caselle and F. Gliozzi. Thermal operators in Ising percolation. \arx{cond-mat/9905234} (1999).
+\bibitem{CLMX} C.-M. Chang, R. Liu, W.-J. Ma and F. Xu. From the 3D lattice Ising model to the Ising CFT. I. A non-Gaussian interacting quantum field theory. \hexcite{2612.02172v1} (2026).
+\bibitem{CLMXLean} C.-M. Chang, R. Liu, W.-J. Ma and F. Xu. \href{https://github.com/TheoryLandscape/three-dimensional-ising-model-lean/tree/556d5061f6ba8ddf87e684cc077620ae24f5ca06}{Three-dimensional Ising model, Lean companion}, revision \texttt{556d506}, in particular \ogit{Bubble}{IsingI/Bubble} and \ogit{Wall}{IsingI/Wall} (2026).
+\bibitem{CEGW} A. Collevecchio, E. M. El\c{c}i, T. M. Garoni and M. Weigel. On the coupling time of the heat-bath process for the Fortuin--Kasteleyn random-cluster model. \arx{1705.07189} (2017).
+\bibitem{DSS} J. Ding, J. Song and R. Sun. A new correlation inequality for Ising models with external fields. \arx{2107.09243} (2021).
+\bibitem{DS} P. Duncan and B. Schweinhart. Topological phases in the plaquette random-cluster model and Potts lattice gauge theory. \arx{2207.08339} (2022).
+\bibitem{FV} S. Friedli and Y. Velenik. \href{https://www.unige.ch/~velenik/smbook/}{\emph{Statistical Mechanics of Lattice Systems. A Concrete Mathematical Introduction}}. Cambridge University Press (2017).
+\bibitem{Mix} D. Goel. Glauber dynamics for the critical 3D Ising model mixes in polynomial time. \hexcite{2612.04548v2} (2026). See also the \href{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/blob/v4/paper/3d_critical_ising_glauber_mixing_v4.tex\#L500-L533}{revised block argument}.
+\bibitem{Surface} D. Goel. 3D Ising critical exponents match across the phase transition, as Widom and Kadanoff predicted. \hexcite{2612.04100v2} (2026).
+\bibitem{Mass} D. Goel. Stable particles and scattering states proven in the 3D Ising scaling limit. \hexcite{2612.07015v1} (2026).
+\bibitem{Grimmett} G. Grimmett. \href{https://doi.org/10.1007/978-3-540-32891-9}{\emph{The Random-Cluster Model}}. Springer (2006).
+\bibitem{Has93} M. Hasenbusch. \href{https://doi.org/10.1016/0378-4371(93)90593-S}{Monte Carlo simulation with fluctuating boundary conditions}. \emph{Physica A} \textbf{197}, 423--435 (1993).
+\bibitem{Has10} M. Hasenbusch. Thermodynamic Casimir effect for films in the 3D Ising universality class. Symmetry breaking boundary conditions. \arx{1005.4749} (2010).
+\bibitem{Hou} P. Hou, S. Fang, J. Wang, H. Hu and Y. Deng. Geometric properties of the Fortuin--Kasteleyn representation of the Ising model. \arx{1811.03358} (2018).
+\bibitem{Huang} T. C. Huang. Construction of the three-dimensional Ising conformal field theory. \hexcite{2612.02399v2} (2026).
+\bibitem{Leb} J. L. Lebowitz. \href{https://cmsr.rutgers.edu/images/people/lebowitz_joel/publications-archived/jll.pub_101.pdf}{GHS and other inequalities}. \emph{Commun. Math. Phys.} \textbf{35}, 87--92 (1974).
+\bibitem{LMX} X. Li, W. Mei and A. Xia. Scaling relations for the three-dimensional Ising model. \arx{2612.27027v2} (2026).
+\bibitem{Matos} J. Matos. Monte Carlo reconstruction of symmetry-twisted partition function ratios. The critical 3D Ising model. \arx{2607.00106v2} (2026).
+\bibitem{Nacu} \c{S}. Nacu. Glauber dynamics on the cycle is monotone. \arx{math/0305056} (2003).
+\bibitem{Pei} Y. R. Pei. The critical Potts and random-cluster models on the torus. Finite-size spectrum and homology of clusters. \hexcite{2612.06860v1} (2026).
+\bibitem{Sch} M. Schuler, S. Whitsitt, L.-P. Henry, S. Sachdev and A. M. L\"auchli. Universal signatures of quantum critical points from finite-size torus spectra. A window into the operator content of higher-dimensional conformal field theories. \arx{1603.03042} (2016).
+\bibitem{Tomar} T. S. Tomar. Homological percolation in characteristic two. The Ising gauge case. \hexcite{2611.00468v2} (2026).
+\bibitem{WJ} M. Weigel and W. Janke. \href{https://doi.org/10.1103/PhysRevLett.82.2318}{Universal amplitudes in the finite-size scaling of three-dimensional spin models}. \emph{Phys. Rev. Lett.} \textbf{82}, 2318 (1999).
+\bibitem{Yur} M. A. Yurishchev. Hyperuniversality of fully anisotropic three-dimensional Ising model. \arx{cond-mat/9408099} (1994).
+\end{thebibliography}
+\end{document}

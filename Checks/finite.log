@@ -1,0 +1,9 @@
+Tube (3, 1, 1): Q = 13/14 (spin, transfer and odd trace, FK subsets)
+Tube (3, 2, 1): Q = 43/52 (spin, transfer and odd trace, FK subsets)
+Tube (4, 2, 1): Q = 208/225 (spin, transfer and odd trace, FK subsets)
+Tube (3, 2, 2): Q = 33643841/58850096 (spin, transfer and odd trace)
+Tube (4, 2, 2): Q = 17417000000/24001207553 (spin, transfer and odd trace)
+Film d=1, 2x2: Z++/Z+- = 16, two-film ratio = 32/257
+Film d=2, 2x2: Z++/Z+- = 343/82, two-film ratio = 56252/124373
+Film d=3, 2x2: Z++/Z+- = 65153/28433, two-film ratio = 1852495249/2526674449
+Film d=4, 2x2: Z++/Z+- = 26178353/15838865, two-film ratio = 414635399089345/468087905140417

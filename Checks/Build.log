@@ -1,0 +1,7 @@
+Lean (version 4.29.0, arm64-apple-darwin24.6.0, commit 98dc76e3c0a9b856c9b98726b713fb04fab16740, Release)
+Winding.Shell and Winding.Boundary verified
+Winding.Block and Winding.Depth verified
+Winding.Film and Winding.Twist verified
+Winding.Transfer and Winding.Homology verified
+Winding.Cylinder and Winding.Magnetization verified
+Winding.Comparison and Winding.Separator verified
